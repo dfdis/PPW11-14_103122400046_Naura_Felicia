@@ -2,7 +2,7 @@
 
 Praktikum PPW Week 11 - 14 — **Project Inventaris Toko** (NestJS 12, Prisma 6.19.3, PostgreSQL, React + Vite).
 
-Seluruh fitur Modul 11, Modul 13, dan Modul 14 digabung dalam satu proyek terpadu di folder `inventaris-web/`.
+Seluruh fitur Modul 11, Modul 12, Modul 13, dan Modul 14 digabung dalam satu proyek terpadu di folder `inventaris-web/`.
 
 ## Ringkasan Fitur per Modul
 - **Modul 11 — JWT Auth & Keamanan Dasar**
@@ -10,6 +10,11 @@ Seluruh fitur Modul 11, Modul 13, dan Modul 14 digabung dalam satu proyek terpad
   - Proteksi endpoint `/categories` dan `/products` dengan `JwtAuthGuard` + verifikasi user di database (`JwtStrategy.validate()`).
   - `LoggerMiddleware`, security headers (`helmet`), CORS allowlist, rate limiting (`@nestjs/throttler`), validasi fail-fast `JWT_SECRET` & `DATABASE_URL`.
   - Halaman Login/Register, penyimpanan token di `localStorage`, tombol Logout, dan auto-logout saat respons `401`.
+- **Modul 12 — Testing & Optimasi**
+  - **Unit Test (Vitest)**: cakupan `AuthService`, `CategoriesService`, `CategoriesController`, `ProductsService`, `ProductsController`, `AiService`, dan `HealthController` (`npm test`).
+  - **E2E Test (Supertest)**: pengujian HTTP penuh untuk `/health`, validasi DTO, register/login JWT, proteksi guard `401`, dan header `X-Response-Time` (`npm run test:e2e`).
+  - **Optimasi Backend**: B-tree database index pada `products` (`categoryId`, `stock`, `createdAt`), query selective `category: { select: { id, name } }`, `TimingInterceptor` (`X-Response-Time` + peringatan slow query >= 500ms), serta tuning rate limit (100 req/menit global, 10 req/menit ketat khusus `/auth/*`).
+  - **Optimasi Frontend**: custom hook `useDebounce` (300ms) pada pencarian produk, pembatalan efek stale request, dan `useMemo` untuk ringkasan stok menipis.
 - **Modul 13 — Integrasi API AI (Groq API)**
   - `POST /ai/generate-description` — membuat deskripsi produk otomatis via tombol **Buat Deskripsi AI** di form produk.
   - `POST /ai/analyze-inventory` — asisten AI yang membaca kategori & stok produk dari PostgreSQL untuk analisis restock & tanya jawab.

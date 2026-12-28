@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { api } from "./api";
 import AiAssistant from "./AiAssistant";
 import AuthPage from "./AuthPage";
 import { clearSession, getEmail, getToken, UNAUTHORIZED_EVENT } from "./auth";
+import { useDebounce } from "./hooks/useDebounce";
 import type { Category, Product, ProductInput } from "./types";
 import "./App.css";
 import "./auth.css";
@@ -39,6 +40,7 @@ function Inventory({
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
   const [filterCategory, setFilterCategory] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
   const [form, setForm] = useState<ProductInput>(emptyForm);
@@ -47,6 +49,11 @@ function Inventory({
   const [error, setError] = useState("");
   const [generatingDesc, setGeneratingDesc] = useState(false);
 
+  const lowStockCount = useMemo(
+    () => products.filter((p) => p.stock <= p.minStock).length,
+    [products],
+  );
+
   async function loadCategories() {
     setCategories(await api.getCategories());
   }
@@ -54,7 +61,7 @@ function Inventory({
   async function loadProducts() {
     setProducts(
       await api.getProducts({
-        search,
+        search: debouncedSearch,
         categoryId: filterCategory,
         lowStock: lowOnly,
       }),
@@ -62,18 +69,38 @@ function Inventory({
   }
 
   useEffect(() => {
+    let cancelled = false;
     api
       .getCategories()
-      .then(setCategories)
-      .catch((e) => setError(toMessage(e)));
+      .then((data) => {
+        if (!cancelled) setCategories(data);
+      })
+      .catch((e) => {
+        if (!cancelled) setError(toMessage(e));
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     api
-      .getProducts({ search, categoryId: filterCategory, lowStock: lowOnly })
-      .then(setProducts)
-      .catch((e) => setError(toMessage(e)));
-  }, [search, filterCategory, lowOnly]);
+      .getProducts({
+        search: debouncedSearch,
+        categoryId: filterCategory,
+        lowStock: lowOnly,
+      })
+      .then((data) => {
+        if (!cancelled) setProducts(data);
+      })
+      .catch((e) => {
+        if (!cancelled) setError(toMessage(e));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedSearch, filterCategory, lowOnly]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -309,7 +336,12 @@ function Inventory({
       </section>
 
       <section className="card">
-        <h2>Daftar Produk</h2>
+        <div className="topbar">
+          <h2>Daftar Produk ({products.length})</h2>
+          {lowStockCount > 0 && (
+            <span className="badge">{lowStockCount} stok menipis</span>
+          )}
+        </div>
         <div className="row filters">
           <input
             placeholder="Cari nama produk..."

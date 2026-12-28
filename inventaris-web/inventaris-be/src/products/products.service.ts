@@ -17,7 +17,7 @@ export class ProductsService {
           ? { contains: query.search, mode: 'insensitive' }
           : undefined,
       },
-      include: { category: true },
+      include: { category: { select: { id: true, name: true } } },
       orderBy: { createdAt: 'desc' },
     });
     return query.lowStock
@@ -28,7 +28,7 @@ export class ProductsService {
   async findOne(id: string) {
     const product = await this.prisma.product.findUnique({
       where: { id },
-      include: { category: true },
+      include: { category: { select: { id: true, name: true } } },
     });
     if (!product) {
       throw new NotFoundException(`Produk dengan id ${id} tidak ditemukan`);
@@ -40,7 +40,7 @@ export class ProductsService {
     try {
       return await this.prisma.product.create({
         data: dto,
-        include: { category: true },
+        include: { category: { select: { id: true, name: true } } },
       });
     } catch (e) {
       handlePrismaError(e, 'Produk');
@@ -52,7 +52,7 @@ export class ProductsService {
       return await this.prisma.product.update({
         where: { id },
         data: dto,
-        include: { category: true },
+        include: { category: { select: { id: true, name: true } } },
       });
     } catch (e) {
       handlePrismaError(e, 'Produk');
