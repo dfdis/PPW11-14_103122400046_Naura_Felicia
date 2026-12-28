@@ -2,7 +2,7 @@
 
 Praktikum PPW Week 11 - 14 — **Project Inventaris Toko** (NestJS 12, Prisma 6.19.3, PostgreSQL, React + Vite).
 
-Seluruh fitur Modul 11, Modul 12, Modul 13, dan Modul 14 digabung dalam satu proyek terpadu di folder `inventaris-web/`.
+Seluruh fitur Modul 11, Modul 12, Modul 13, dan Modul 14 terintegrasi di folder [`inventaris-web/`](./inventaris-web/), dan seluruh file khusus **Modul 12 (Testing & Optimasi)** juga tersedia di folder utama [`modul12/`](./modul12/).
 
 ## Ringkasan Fitur per Modul
 - **Modul 11 — JWT Auth & Keamanan Dasar**
