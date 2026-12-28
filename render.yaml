@@ -1,0 +1,33 @@
+# Render Blueprint: deploy PostgreSQL + Backend NestJS sekaligus
+# Dokumentasi: https://render.com/docs/blueprint-spec
+databases:
+  - name: inventaris-db
+    databaseName: inventaris
+    user: inventaris_user
+    plan: free
+
+services:
+  - type: web
+    name: inventaris-be
+    runtime: docker
+    plan: free
+    rootDir: inventaris-web/inventaris-be
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: inventaris-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: CORS_ORIGIN
+        sync: false # Isi dengan URL frontend Vercel, mis. https://inventaris-fe.vercel.app
+      - key: GROQ_API_KEY
+        sync: false # Isi dengan API key dari https://console.groq.com/keys
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
